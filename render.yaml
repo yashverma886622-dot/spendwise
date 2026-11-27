@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: spendwise-backend
+    runtime: node
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: MONGO_URI
+        sync: false
+      - key: ACCESS_SECRET
+        generateValue: true
+      - key: REFRESH_SECRET
+        generateValue: true
+
+  - type: web
+    name: spendwise-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm install && VITE_API_URL="https://${BACKEND_HOST}/api" npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: BACKEND_HOST
+        fromService:
+          type: web
+          name: spendwise-backend
+          property: host
